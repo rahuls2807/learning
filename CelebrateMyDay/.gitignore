@@ -1,0 +1,10 @@
+bin/
+obj/
+runtime-logs/
+runtime-data/
+client/node_modules/
+client/.expo/
+client/dist/
+client/.tsupgrader/
+client/.env
+client/*.tsbuildinfo

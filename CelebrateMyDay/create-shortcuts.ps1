@@ -4,6 +4,7 @@ $desktop = [Environment]::GetFolderPath("DesktopDirectory")
 $shell = New-Object -ComObject WScript.Shell
 $actions = @(
     @{ Name = "Launch CelebrateMyDay"; Script = "launch-app.ps1"; Arguments = "" },
+    @{ Name = "CelebrateMyDay Business Copilot"; Script = "open-business-copilot.ps1"; Arguments = "" },
     @{ Name = "Restart CelebrateMyDay"; Script = "manage-app.ps1"; Arguments = "-Action Restart" },
     @{ Name = "Stop CelebrateMyDay"; Script = "manage-app.ps1"; Arguments = "-Action Stop" },
     @{ Name = "CelebrateMyDay Status"; Script = "manage-app.ps1"; Arguments = "-Action Status" },

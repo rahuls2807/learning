@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>CelebrateMyDay | Business Copilot</title>
+  <style>
+    :root {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #24211f;
+      background: #f7f5f2;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; }
+    main { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: 38px 0 64px; }
+    header { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; margin-bottom: 28px; }
+    h1 { margin: 4px 0 8px; font-size: clamp(1.7rem, 3vw, 2.4rem); letter-spacing: -.04em; }
+    h2 { margin: 0; font-size: 1.15rem; }
+    p { line-height: 1.55; }
+    .eyebrow { color: #926b52; font-size: .75rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+    .intro { max-width: 650px; margin: 0; color: #716b66; }
+    button { border: 0; border-radius: 10px; padding: 12px 16px; background: #a44c3d; color: white; font: inherit; font-weight: 700; cursor: pointer; }
+    button:hover { background: #883b30; }
+    button:disabled { cursor: wait; opacity: .65; }
+    .banner { margin: 0 0 22px; padding: 14px 16px; border: 1px solid #e8d6c6; border-radius: 12px; background: #fffaf4; color: #685442; font-size: .9rem; }
+    .banner strong { color: #3c3028; }
+    .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .card, .panel { border: 1px solid #e9e5e0; border-radius: 15px; background: white; box-shadow: 0 4px 18px #3a241008; }
+    .card { padding: 18px; }
+    .card-label { color: #716b66; font-size: .84rem; }
+    .metric { margin-top: 12px; font-size: 2rem; font-weight: 750; letter-spacing: -.05em; }
+    .grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr); gap: 20px; }
+    .panel { padding: 20px; min-width: 0; }
+    .panel-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .muted, .timestamp { color: #827a73; font-size: .82rem; }
+    .report { min-height: 124px; margin: 0; white-space: pre-wrap; line-height: 1.7; color: #4d4640; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: .88rem; }
+    th { padding: 10px 8px; color: #827a73; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+    td { padding: 12px 8px; border-top: 1px solid #f0ede9; }
+    .status { display: inline-block; border-radius: 999px; padding: 4px 8px; background: #f4eee8; font-size: .75rem; font-weight: 700; }
+    .status.requested { color: #8b5a16; background: #fff2d6; }
+    .status.accepted { color: #286044; background: #e6f4eb; }
+    .status.declined, .status.cancelled { color: #84544b; background: #f6e9e6; }
+    .empty { color: #827a73; padding: 14px 0; }
+    .run-list { display: grid; gap: 14px; margin-top: 10px; }
+    .run-item { border-top: 1px solid #f0ede9; padding-top: 12px; }
+    .run-item p { margin: 7px 0 0; color: #5d554e; font-size: .88rem; line-height: 1.55; white-space: pre-wrap; }
+    .error { color: #a32f26; margin: 16px 0 0; }
+    @media (max-width: 760px) {
+      main { width: min(100% - 28px, 560px); padding-top: 26px; }
+      header { flex-direction: column; }
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid { grid-template-columns: 1fr; }
+      header button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <div class="eyebrow">CelebrateMyDay · Local business operations</div>
+        <h1>Business Copilot</h1>
+        <p class="intro">A private dashboard for marketplace activity, booking follow-ups, and daily operations reports.</p>
+      </div>
+      <button id="run-agent" type="button">Run report now</button>
+    </header>
+
+    <p class="banner"><strong>Local-only controls.</strong> This dashboard is restricted to this computer. The agent tracks bookings and listings, but never sends customer messages, changes listings, or accepts or declines bookings. Every customer-facing action remains a human decision.</p>
+    <p id="error" class="error" role="alert" hidden></p>
+
+    <section class="cards" aria-label="Marketplace overview">
+      <article class="card"><div class="card-label">Active listings</div><div class="metric" id="active-listings">—</div></article>
+      <article class="card"><div class="card-label">Registered providers</div><div class="metric" id="provider-count">—</div></article>
+      <article class="card"><div class="card-label">Requests to review</div><div class="metric" id="pending-bookings">—</div></article>
+      <article class="card"><div class="card-label">Upcoming accepted events</div><div class="metric" id="upcoming-events">—</div></article>
+    </section>
+
+    <section class="grid">
+      <article class="panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Recent booking activity</h2>
+            <div class="muted" id="snapshot-time">Loading current activity…</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Service</th><th>Client</th><th>Event date</th><th>Status</th></tr></thead>
+            <tbody id="bookings"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Latest operations report</h2>
+            <div class="muted" id="report-model">Scheduled daily while the app is running</div>
+          </div>
+        </div>
+        <p class="report" id="latest-report">No report has been generated yet.</p>
+        <div class="timestamp" id="report-time"></div>
+      </article>
+    </section>
+
+    <section class="panel" style="margin-top:20px">
+      <div class="panel-heading">
+        <div>
+          <h2>Report history</h2>
+          <div class="muted">Reports use local marketplace statistics and are saved in the app database.</div>
+        </div>
+      </div>
+      <div class="run-list" id="report-history"><div class="empty">Loading report history…</div></div>
+    </section>
+  </main>
+
+  <script>
+    const formatDate = value => new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
+    const formatDay = value => new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(`${value}T12:00:00`));
+
+    function showError(message) {
+      const error = document.getElementById("error");
+      error.textContent = message;
+      error.hidden = !message;
+    }
+
+    async function getJson(url, options) {
+      const response = await fetch(url, options);
+      if (!response.ok) throw new Error(`Request failed (${response.status}).`);
+      return response.json();
+    }
+
+    function renderBookings(bookings) {
+      const body = document.getElementById("bookings");
+      body.replaceChildren();
+      if (!bookings.length) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 4;
+        cell.className = "empty";
+        cell.textContent = "No bookings have been recorded yet.";
+        row.append(cell);
+        body.append(row);
+        return;
+      }
+
+      for (const booking of bookings) {
+        const row = document.createElement("tr");
+        for (const value of [booking.listingTitle, booking.clientName, formatDay(booking.eventDate)]) {
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          row.append(cell);
+        }
+        const statusCell = document.createElement("td");
+        const status = document.createElement("span");
+        status.className = `status ${booking.status.toLowerCase()}`;
+        status.textContent = booking.status;
+        statusCell.append(status);
+        row.append(statusCell);
+        body.append(row);
+      }
+    }
+
+    function renderHistory(runs) {
+      const history = document.getElementById("report-history");
+      history.replaceChildren();
+      if (!runs.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "Daily reports will appear here.";
+        history.append(empty);
+        return;
+      }
+
+      for (const run of runs) {
+        const item = document.createElement("article");
+        item.className = "run-item";
+        const time = document.createElement("div");
+        time.className = "timestamp";
+        time.textContent = `${formatDate(run.createdAtUtc)} · ${run.modelName}`;
+        const summary = document.createElement("p");
+        summary.textContent = run.summary;
+        item.append(time, summary);
+        history.append(item);
+      }
+    }
+
+    async function refresh() {
+      const [overview, runs] = await Promise.all([
+        getJson("/api/ops/overview"),
+        getJson("/api/ops/runs")
+      ]);
+      document.getElementById("active-listings").textContent = overview.activeListings;
+      document.getElementById("provider-count").textContent = overview.providerCount;
+      document.getElementById("pending-bookings").textContent = overview.pendingBookings;
+      document.getElementById("upcoming-events").textContent = overview.upcomingEvents;
+      document.getElementById("snapshot-time").textContent = `Updated ${formatDate(overview.generatedAtUtc)} · ${overview.eventsToday} accepted event(s) today`;
+      renderBookings(overview.recentBookings);
+      renderHistory(runs);
+
+      const latest = overview.latestRun;
+      document.getElementById("latest-report").textContent = latest?.summary ?? "No report has been generated yet.";
+      document.getElementById("report-model").textContent = latest?.modelName ?? "Scheduled daily while the app is running";
+      document.getElementById("report-time").textContent = latest ? `Generated ${formatDate(latest.createdAtUtc)}` : "";
+    }
+
+    document.getElementById("run-agent").addEventListener("click", async event => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      button.textContent = "Generating…";
+      showError("");
+      try {
+        await getJson("/api/ops/run", { method: "POST" });
+        await refresh();
+      } catch (error) {
+        showError(error.message || "The report could not be generated.");
+      } finally {
+        button.disabled = false;
+        button.textContent = "Run report now";
+      }
+    });
+
+    refresh().catch(error => showError(error.message || "Could not load local business data."));
+  </script>
+</body>
+</html>

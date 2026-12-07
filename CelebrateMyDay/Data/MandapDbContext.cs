@@ -10,6 +10,7 @@ public sealed class MandapDbContext(DbContextOptions<MandapDbContext> options)
     public DbSet<MandapListing> Listings => Set<MandapListing>();
     public DbSet<EventBooking> Bookings => Set<EventBooking>();
     public DbSet<UserFavorite> Favorites => Set<UserFavorite>();
+    public DbSet<BusinessAgentRun> BusinessAgentRuns => Set<BusinessAgentRun>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -50,6 +51,13 @@ public sealed class MandapDbContext(DbContextOptions<MandapDbContext> options)
                 .WithMany()
                 .HasForeignKey(favorite => favorite.ListingId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<BusinessAgentRun>(entity =>
+        {
+            entity.Property(run => run.Summary).IsRequired();
+            entity.Property(run => run.ModelName).HasMaxLength(120).IsRequired();
+            entity.HasIndex(run => run.CreatedAtUtc);
         });
     }
 }
